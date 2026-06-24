@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=72", "wheel"]
+build-backend = "setuptools.backends.legacy:build"
+
+[project]
+name = "ccrp"
+version = "0.1.0"
+description = "Common components shared between the VDB and PCO Django applications."
+requires-python = ">=3.12"
+dependencies = [
+    "Django>=6.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest",
+    "pytest-django",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
