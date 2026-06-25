@@ -26,7 +26,6 @@ class Person(models.Model):
 
 	first_name = models.CharField(max_length=100)
 	last_name = models.CharField(max_length=100)
-	email = models.EmailField(unique=True)
 	voterid = models.CharField(max_length=50, blank=True, default="", editable=False)
 	vdb = models.BooleanField(default=False)
 	pco = models.BooleanField(default=False)
@@ -42,6 +41,47 @@ class Person(models.Model):
 	@property
 	def full_name(self):
 		return f"{self.first_name} {self.last_name}".strip()
+
+	@property
+	def primary_email(self):
+		if not self.pk:
+			return ""
+		emails = list(self.emails.all())
+		for email in emails:
+			if email.preferred:
+				return email.email
+		if emails:
+			return emails[0].email
+		return ""
+
+	@property
+	def email(self):
+		return self.primary_email
+
+
+class Email(models.Model):
+	"""Email addresses associated with a shared person record."""
+
+	person = models.ForeignKey(Person, related_name='emails', on_delete=models.CASCADE)
+	email = models.EmailField()
+	preferred = models.BooleanField(default=False)
+
+	class Meta:
+		ordering = ['person__last_name', 'person__first_name', 'id']
+		constraints = [
+			models.UniqueConstraint(
+				fields=('person', 'email'),
+				name='unique_email_per_person',
+			)
+		]
+
+	def __str__(self):
+		return f"{self.email} ({self.person.full_name})"
+
+	def save(self, *args, **kwargs):
+		if self.preferred:
+			Email.objects.filter(person=self.person).exclude(pk=self.pk).update(preferred=False)
+		super().save(*args, **kwargs)
 
 
 class AddressType:
