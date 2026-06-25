@@ -21,28 +21,19 @@ class PersonProject:
 	]
 
 
-class PersonBase(models.Model):
-	"""Shared identity/contact schema used by VDB and PCO people records."""
+class Person(models.Model):
+	"""Shared person record owned by the CCRP package."""
 
 	first_name = models.CharField(max_length=100)
 	last_name = models.CharField(max_length=100)
 	email = models.EmailField(unique=True)
 	voterid = models.CharField(max_length=50, blank=True, default="", editable=False)
-	status = models.CharField(
-		max_length=20,
-		choices=PersonStatus.CHOICES,
-		default=PersonStatus.PROVISIONAL,
-	)
-	project = models.CharField(
-		max_length=10,
-		choices=PersonProject.CHOICES,
-		default=PersonProject.VDB,
-	)
+	vdb = models.BooleanField(default=False)
+	pco = models.BooleanField(default=False)
 	created_at = models.DateTimeField(auto_now_add=True)
 	updated_at = models.DateTimeField(auto_now=True)
 
 	class Meta:
-		abstract = True
 		ordering = ['last_name', 'first_name']
 
 	def __str__(self):
@@ -51,12 +42,6 @@ class PersonBase(models.Model):
 	@property
 	def full_name(self):
 		return f"{self.first_name} {self.last_name}".strip()
-
-	@property
-	def event_management_name(self):
-		if self.status == PersonStatus.PROVISIONAL:
-			return f"{self.full_name}:Provisional"
-		return self.full_name
 
 
 class AddressType:
