@@ -88,6 +88,19 @@ class Email(models.Model):
 		super().save(*args, **kwargs)
 
 
+class Note(models.Model):
+	"""Notes associated with a shared person record."""
+
+	person = models.ForeignKey(Person, related_name='notes', on_delete=models.CASCADE)
+	note_txt = models.CharField(max_length=255)
+
+	class Meta:
+		ordering = ['person__last_name', 'person__first_name', 'id']
+
+	def __str__(self):
+		return f"Note for {self.person.full_name}"
+
+
 class AddressType:
 	HOME = 'HOME'
 	MAILING = 'MAILING'
