@@ -79,6 +79,10 @@ class Email(models.Model):
 		return f"{self.email} ({self.person.full_name})"
 
 	def save(self, *args, **kwargs):
+		if not self.preferred and self.person_id:
+			has_other_emails = Email.objects.filter(person=self.person).exclude(pk=self.pk).exists()
+			if not has_other_emails:
+				self.preferred = True
 		if self.preferred:
 			Email.objects.filter(person=self.person).exclude(pk=self.pk).update(preferred=False)
 		super().save(*args, **kwargs)
